@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resmi Poliçe &amp; Kefalet Taslak Stüdyosu</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    header .sub { font-size: 12px; color: #94a3b8; }
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      overflow: hidden;
+    }
+    .left {
+      background: #fff;
+      border-right: 1px solid #e2e8f0;
+      overflow-y: auto;
+      padding: 16px 18px 24px;
+    }
+    .right {
+      background: #334155;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .right-bar {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 8px 16px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #475569;
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      margin: 16px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .sec-title:first-child { margin-top: 0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+    }
+    .yazi-box {
+      font-size: 12px;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 7px;
+      padding: 7px 10px;
+      margin-top: 4px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+      padding: 8px 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+    }
+    .check-row input { width: auto; }
+    .check-row label { margin: 0; color: #991b1b; cursor: pointer; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-preview { background: #0f172a; color: #fff; }
+    .btn-preview:hover { background: #1e293b; }
+    .btn-download { background: #16a34a; color: #fff; }
+    .btn-download:hover { background: #15803d; }
+    .status { font-size: 12px; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Resmi Poliçe &amp; Kefalet Taslak Stüdyosu</h1>
+      <div class="sub">Orijinal Şablon Korumalı PDF Üretim Motoru (Euler Hermes • Ray Sigorta • Neova)</div>
+    </div>
+    <div class="sub">Yerel Çalışma • Bozulmayan Master PDF</div>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="sec-title">1. Sigorta Şirketi &amp; Şablon Seçimi</div>
+      <div class="field">
+        <label for="template_id">Resmi Şablon</label>
+        <select id="template_id" onchange="onTemplateChange()">
+          <option value="euler_hermes_kefalet">Euler Hermes / Allianz Trade — Kesin Kefalet Senedi (42 Sayfa Tam Paket)</option>
+          <option value="euler_hermes_bina">Euler Hermes — Bina Tamamlama Sigortası (4 Sayfa)</option>
+          <option value="ray_sigorta">Ray Sigorta — Kesin ve Süresiz Kefalet Senedi (8 Sayfa)</option>
+          <option value="neova_sigorta">Neova Katılım Sigorta — Kefalet Taslağı (9 Sayfa)</option>
+        </select>
+      </div>
+
+      <div class="sec-title">2. Poliçe &amp; Tarih Bilgileri</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="police_no">Poliçe / Teminat No</label>
+          <input id="police_no" value="HE612600" />
+        </div>
+        <div class="field">
+          <label for="duzenleme_yeri">Düzenleme Yeri</label>
+          <input id="duzenleme_yeri" value="İSTANBUL" />
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="duzenleme_tarihi">Düzenleme Tarihi</label>
+          <input id="duzenleme_tarihi" value="29/11/2026" />
+        </div>
+        <div class="field">
+          <label for="baslangic_tarihi">Başlangıç Tarihi</label>
+          <input id="baslangic_tarihi" value="29/11/2026" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="bitis_tarihi">Bitiş Tarihi / Süre</label>
+        <input id="bitis_tarihi" value="SÜRESİZ" />
+      </div>
+
+      <div class="sec-title">3. Yüklenici / Sigortalı Bilgileri</div>
+      <div class="field">
+        <label for="yuklenici">Firma / Kişi Unvanı</label>
+        <input id="yuklenici" value="SBR ASLAN İNŞAAT GAYRİMENKUL SAN. TİC. LTD. ŞTİ." />
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="vkn">Vergi No / TCKN</label>
+          <input id="vkn" value="7540981234" />
+        </div>
+        <div class="field">
+          <label for="vergi_dairesi">Vergi Dairesi</label>
+          <input id="vergi_dairesi" value="AVCILAR" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="yuklenici_adres">Yüklenici Adresi</label>
+        <input id="yuklenici_adres" value="Merkez Mah. Marmara Cad. No:18 Avcılar / İstanbul" />
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="yuklenici_tel">Telefon</label>
+          <input id="yuklenici_tel" value="0212 590 00 00" />
+        </div>
+        <div class="field">
+          <label for="yuklenici_mail">E-posta</label>
+          <input id="yuklenici_mail" value="info@sbraslaninsaat.com" />
+        </div>
+      </div>
+
+      <div class="sec-title">4. Muhatap / İdare &amp; Taşınmaz</div>
+      <div class="field">
+        <label for="muhatap">Muhatap Kurum / Belediye</label>
+        <input id="muhatap" value="T.C. AVCILAR BELEDİYE BAŞKANLIĞI İMAR MÜDÜRLÜĞÜ" />
+      </div>
+      <div class="field">
+        <label for="muhatap_adres">Muhatap Adresi</label>
+        <input id="muhatap_adres" value="Merkez Mah. Marmara Cad. No:1 Avcılar / İSTANBUL" />
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="il">İl</label>
+          <input id="il" value="İstanbul" />
+        </div>
+        <div class="field">
+          <label for="ilce">İlçe</label>
+          <input id="ilce" value="Avcılar" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="ada_parsel">Mahalle / Ada / Parsel</label>
+        <input id="ada_parsel" value="Gümüşpala Mah. 21076 Parsel" />
+      </div>
+      <div class="field">
+        <label for="noter_sozlesme">Noter / Sözleşme Bilgisi</label>
+        <input id="noter_sozlesme" value="Bakırköy 12. Noterliği 2026/4510 yevmiye nolu sözleşme" />
+      </div>
+
+      <div class="sec-title">5. Teminat Tutarı &amp; Prim</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="tutar">Teminat Tutarı (TL - Rakam)</label>
+          <input id="tutar" value="2500000" oninput="updateTutarYazi()" />
+        </div>
+        <div class="field">
+          <label for="prim">Toplam Prim (TL - Rakam)</label>
+          <input id="prim" value="125000" />
+        </div>
+      </div>
+      <div class="yazi-box" id="yazi_preview">2.500.000,00 TL — İki Milyon Beş Yüz Bin Türk Lirası</div>
+
+      <div class="check-row">
+        <input type="checkbox" id="taslak_damgasi" checked />
+        <label for="taslak_damgasi">Sayfalara "TASLAK / DRAFT" filigranı bas</label>
+      </div>
+
+      <div class="actions">
+        <button class="btn-preview" onclick="renderPreview()">Önizlemeyi Güncelle</button>
+        <button class="btn-download" onclick="downloadPdf()">PDF İndir</button>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="right-bar">
+        <span id="tpl_label">Canlı Resmi PDF Önizleme</span>
+        <span class="status" id="status_txt">Hazır</span>
+      </div>
+      <iframe id="pdfFrame"></iframe>
+    </div>
+  </div>
+
+  <script>
+    let currentBlobUrl = null;
+
+    function getPayload() {
+      return {
+        template_id: document.getElementById("template_id").value,
+        police_no: document.getElementById("police_no").value,
+        duzenleme_tarihi: document.getElementById("duzenleme_tarihi").value,
+        baslangic_tarihi: document.getElementById("baslangic_tarihi").value,
+        bitis_tarihi: document.getElementById("bitis_tarihi").value,
+        duzenleme_yeri: document.getElementById("duzenleme_yeri").value,
+        yuklenici: document.getElementById("yuklenici").value,
+        vkn: document.getElementById("vkn").value,
+        vergi_dairesi: document.getElementById("vergi_dairesi").value,
+        yuklenici_adres: document.getElementById("yuklenici_adres").value,
+        yuklenici_tel: document.getElementById("yuklenici_tel").value,
+        yuklenici_mail: document.getElementById("yuklenici_mail").value,
+        muhatap: document.getElementById("muhatap").value,
+        muhatap_adres: document.getElementById("muhatap_adres").value,
+        il: document.getElementById("il").value,
+        ilce: document.getElementById("ilce").value,
+        ada_parsel: document.getElementById("ada_parsel").value,
+        noter_sozlesme: document.getElementById("noter_sozlesme").value,
+        tutar: document.getElementById("tutar").value,
+        prim: document.getElementById("prim").value,
+        taslak_damgasi: document.getElementById("taslak_damgasi").checked,
+      };
+    }
+
+    async function updateTutarYazi() {
+      const val = document.getElementById("tutar").value;
+      try {
+        const res = await fetch("/api/format-tutar?tutar=" + encodeURIComponent(val));
+        const d = await res.json();
+        document.getElementById("yazi_preview").textContent = `${d.formatted} — ${d.yazi}`;
+      } catch (e) {}
+    }
+
+    function onTemplateChange() {
+      const tpl = document.getElementById("template_id").value;
+      const pol = document.getElementById("police_no");
+      if (tpl === "ray_sigorta" && pol.value.startsWith("HE")) pol.value = "RAYK186600";
+      else if (tpl === "neova_sigorta") pol.value = "0930558001";
+      else if (tpl.startsWith("euler_hermes") && !pol.value.startsWith("HE")) pol.value = "HE612600";
+      renderPreview();
+    }
+
+    async function renderPreview() {
+      const status = document.getElementById("status_txt");
+      status.textContent = "PDF hazırlanıyor...";
+      try {
+        const res = await fetch("/api/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getPayload()),
+        });
+        if (!res.ok) throw new Error("PDF üretilemedi");
+        const blob = await res.blob();
+        if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+        currentBlobUrl = URL.createObjectURL(blob);
+        document.getElementById("pdfFrame").src = currentBlobUrl;
+        status.textContent = "Önizleme güncel";
+      } catch (err) {
+        status.textContent = "Hata: " + err.message;
+      }
+    }
+
+    async function downloadPdf() {
+      const status = document.getElementById("status_txt");
+      status.textContent = "İndiriliyor...";
+      try {
+        const payload = getPayload();
+        const res = await fetch("/api/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error("İndirme hatası");
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${payload.template_id}_${payload.police_no}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        status.textContent = "PDF indirildi";
+      } catch (err) {
+        status.textContent = "Hata: " + err.message;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateTutarYazi();
+      renderPreview();
+    });
+  </script>
+</body>
+</html>
