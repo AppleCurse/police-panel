@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from typing import Optional
 
 from pdf_engine import TEMPLATES_META, generate_policy_pdf, format_tutar
+from agent_engine import run_policy_agent
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -36,6 +37,11 @@ class DraftRequest(BaseModel):
     taslak_damgasi: bool = True
 
 
+class AgentRequest(BaseModel):
+    prompt: str
+    current_data: dict = {}
+
+
 @app.get("/")
 def home():
     return FileResponse(os.path.join(BASE_DIR, "index.html"))
@@ -50,6 +56,11 @@ def get_templates():
 def api_format_tutar(tutar: str = "0"):
     formatted, yazi = format_tutar(tutar)
     return {"formatted": formatted, "yazi": yazi}
+
+
+@app.post("/api/agent")
+def api_agent(req: AgentRequest):
+    return run_policy_agent(req.prompt, req.current_data)
 
 
 @app.post("/api/preview")

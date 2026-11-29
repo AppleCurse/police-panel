@@ -137,6 +137,33 @@
     .btn-download { background: #16a34a; color: #fff; }
     .btn-download:hover { background: #15803d; }
     .status { font-size: 12px; color: #93c5fd; }
+    .agent-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .agent-box textarea {
+      resize: vertical;
+      min-height: 58px;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+    .agent-row { display: flex; gap: 8px; align-items: center; }
+    .btn-agent { background: #2563eb; color: #fff; flex: 1; }
+    .btn-agent:hover { background: #1d4ed8; }
+    .agent-reply {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #0f172a;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      border-radius: 7px;
+      padding: 7px 10px;
+      white-space: pre-line;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -150,6 +177,15 @@
 
   <div class="main">
     <div class="left">
+      <div class="agent-box">
+        <div class="sec-title" style="margin-top:0">Poliçe &amp; Kefalet Ajanı</div>
+        <textarea id="agent_prompt" placeholder="Örn: Büyükçekmece Belediyesi için ABC İnşaat Ltd. Şti. adına 4.500.000 TL %4 primle Ray Sigorta taslağı hazırla, VKN 1234567890"></textarea>
+        <div class="agent-row">
+          <button class="btn-agent" onclick="runAgent()">Ajan ile Doldur ve Önizle</button>
+        </div>
+        <div class="agent-reply" id="agent_reply"></div>
+      </div>
+
       <div class="sec-title">1. Sigorta Şirketi &amp; Şablon Seçimi</div>
       <div class="field">
         <label for="template_id">Resmi Şablon</label>
@@ -249,12 +285,23 @@
       <div class="grid2">
         <div class="field">
           <label for="tutar">Teminat Tutarı (TL - Rakam)</label>
-          <input id="tutar" value="2500000" oninput="updateTutarYazi()" />
+          <input id="tutar" value="2500000" oninput="onTutarOrRateChange()" />
         </div>
         <div class="field">
-          <label for="prim">Toplam Prim (TL - Rakam)</label>
-          <input id="prim" value="125000" />
+          <label for="oran_sec">Prim Oranı (%)</label>
+          <select id="oran_sec" onchange="onTutarOrRateChange()">
+            <option value="3">%3 (Büyük Proje / Bina)</option>
+            <option value="4">%4 (Yüksek Teminat)</option>
+            <option value="5" selected>%5 (Standart)</option>
+            <option value="8">%8 (Orta Ölçek)</option>
+            <option value="10">%10 (Küçük / Hızlı)</option>
+            <option value="custom">Manuel Prim Gir</option>
+          </select>
         </div>
+      </div>
+      <div class="field">
+        <label for="prim">Toplam Prim (TL - Rakam)</label>
+        <input id="prim" value="125000" oninput="document.getElementById('oran_sec').value='custom'" />
       </div>
       <div class="yazi-box" id="yazi_preview">2.500.000,00 TL — İki Milyon Beş Yüz Bin Türk Lirası</div>
 
@@ -314,6 +361,51 @@
         const d = await res.json();
         document.getElementById("yazi_preview").textContent = `${d.formatted} — ${d.yazi}`;
       } catch (e) {}
+    }
+
+    function onTutarOrRateChange() {
+      const tutarDigits = (document.getElementById("tutar").value || "").replace(/\D/g, "");
+      const tutarNum = parseInt(tutarDigits || "0", 10);
+      const oranVal = document.getElementById("oran_sec").value;
+      if (oranVal !== "custom") {
+        const rate = parseFloat(oranVal);
+        document.getElementById("prim").value = Math.round((tutarNum * rate) / 100);
+      }
+      updateTutarYazi();
+    }
+
+    async function runAgent() {
+      const prompt = document.getElementById("agent_prompt").value.trim();
+      if (!prompt) return;
+      const box = document.getElementById("agent_reply");
+      box.style.display = "block";
+      box.textContent = "Ajan komutu analiz ediyor...";
+      try {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, current_data: getPayload() }),
+        });
+        const data = await res.json();
+        const upd = data.updates || {};
+        for (const [k, v] of Object.entries(upd)) {
+          if (k === "oran") {
+            const sel = document.getElementById("oran_sec");
+            const optExists = Array.from(sel.options).some(o => o.value === String(v));
+            sel.value = optExists ? String(v) : "custom";
+            continue;
+          }
+          const el = document.getElementById(k);
+          if (!el) continue;
+          if (el.type === "checkbox") el.checked = Boolean(v);
+          else el.value = v;
+        }
+        await updateTutarYazi();
+        box.textContent = data.reply || "Tamamlandı.";
+        await renderPreview();
+      } catch (e) {
+        box.textContent = "Ajan hatası: " + e.message;
+      }
     }
 
     function onTemplateChange() {
