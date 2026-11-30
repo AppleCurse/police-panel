@@ -9,6 +9,7 @@ from money import format_tutar, sayi_yaziya
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 FONTS_DIR = os.path.join(BASE_DIR, "assets", "fonts")
+EULER_LOGO_PATH = os.path.join(BASE_DIR, "assets", "euler_hermes_logo.png")
 PDF_LOCK = RLock()
 
 FONTS = {
@@ -228,6 +229,30 @@ def _add_draft_watermark(doc):
         )
 
 
+def _fix_euler_hermes_branding(doc):
+    logo_exists = os.path.isfile(EULER_LOGO_PATH)
+    for page in list(doc)[:9]:
+        # Alttaki Online SBM / KEP doğrulama satırlarını ve çerçevesini kaldır.
+        page.add_redact_annot(pymupdf.Rect(70, 730, 535, 832), fill=(1, 1, 1))
+        page.apply_redactions(
+            images=pymupdf.PDF_REDACT_IMAGE_NONE,
+            graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+        )
+        # Sol üstteki kaymış/bozuk Euler Hermes logosunu temizleyip düzgün PNG logoyu yerleştir.
+        if logo_exists:
+            page.add_redact_annot(pymupdf.Rect(19, 13, 155, 56), fill=(1, 1, 1))
+            page.apply_redactions(
+                images=pymupdf.PDF_REDACT_IMAGE_NONE,
+                graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+            )
+            page.insert_image(
+                pymupdf.Rect(20, 14, 132, 55),
+                filename=EULER_LOGO_PATH,
+                keep_proportion=True,
+                overlay=True,
+            )
+
+
 def generate_policy_pdf(data: dict) -> bytes:
     tpl_id = data.get("template_id", "euler_hermes_kefalet")
     meta = TEMPLATES_META.get(tpl_id)
@@ -241,6 +266,8 @@ def generate_policy_pdf(data: dict) -> bytes:
             if len(source) != meta["pages"]:
                 raise RuntimeError("Şablon sayfa sayısı beklenen değerle uyuşmuyor.")
             doc.insert_pdf(source)
+            if tpl_id == "euler_hermes_kefalet":
+                _fix_euler_hermes_branding(doc)
             _fill_policy(doc, data, tpl_id)
             if data.get("taslak_damgasi", True):
                 _add_draft_watermark(doc)
