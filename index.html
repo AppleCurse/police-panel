@@ -3,470 +3,104 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resmi Poliçe &amp; Kefalet Taslak Stüdyosu</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #1e293b;
-    }
-    header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
-    header .sub { font-size: 12px; color: #94a3b8; }
-    .main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 460px 1fr;
-      overflow: hidden;
-    }
-    .left {
-      background: #fff;
-      border-right: 1px solid #e2e8f0;
-      overflow-y: auto;
-      padding: 16px 18px 24px;
-    }
-    .right {
-      background: #334155;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-    .right-bar {
-      background: #1e293b;
-      color: #e2e8f0;
-      padding: 8px 16px;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    iframe {
-      width: 100%;
-      flex: 1;
-      border: none;
-      background: #475569;
-    }
-    .sec-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #475569;
-      margin: 16px 0 8px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .sec-title:first-child { margin-top: 0; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { margin-bottom: 10px; }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 4px;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 13px;
-      color: #0f172a;
-      background: #fff;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
-    }
-    .yazi-box {
-      font-size: 12px;
-      color: #1e40af;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 7px;
-      padding: 7px 10px;
-      margin-top: 4px;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 10px 0 14px;
-      padding: 8px 10px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-    }
-    .check-row input { width: auto; }
-    .check-row label { margin: 0; color: #991b1b; cursor: pointer; }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      position: sticky;
-      bottom: 0;
-      background: #fff;
-      padding-top: 10px;
-      border-top: 1px solid #e2e8f0;
-    }
-    button {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-preview { background: #0f172a; color: #fff; }
-    .btn-preview:hover { background: #1e293b; }
-    .btn-download { background: #16a34a; color: #fff; }
-    .btn-download:hover { background: #15803d; }
-    .status { font-size: 12px; color: #93c5fd; }
-    .agent-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .agent-box textarea {
-      resize: vertical;
-      min-height: 58px;
-      font-family: inherit;
-      margin-bottom: 8px;
-    }
-    .agent-row { display: flex; gap: 8px; align-items: center; }
-    .btn-agent { background: #2563eb; color: #fff; flex: 1; }
-    .btn-agent:hover { background: #1d4ed8; }
-    .agent-reply {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #0f172a;
-      background: #e0f2fe;
-      border: 1px solid #bae6fd;
-      border-radius: 7px;
-      padding: 7px 10px;
-      white-space: pre-line;
-      display: none;
-    }
-  </style>
+  <title>Poliçe &amp; Kefalet Taslak Stüdyosu</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/assets/app.css" />
+  <script src="/assets/app.js" type="module"></script>
 </head>
 <body>
   <header>
     <div>
-      <h1>Resmi Poliçe &amp; Kefalet Taslak Stüdyosu</h1>
-      <div class="sub">Orijinal Şablon Korumalı PDF Üretim Motoru (Euler Hermes • Ray Sigorta • Neova)</div>
+      <h1>Poliçe &amp; Kefalet Taslak Stüdyosu</h1>
+      <div class="sub">Euler Hermes / Allianz Trade · Ray Sigorta · Neova</div>
     </div>
-    <div class="sub">Yerel Çalışma • Bozulmayan Master PDF</div>
+    <span class="badge">YALNIZCA TASLAK</span>
   </header>
+  <main class="main">
+    <section class="left" aria-label="Taslak bilgileri">
+      <div class="notice">
+        <strong>Örnek verilerle yerel çalışma</strong>
+        Bu uygulama resmi poliçe, teminat veya e-imza oluşturmaz. Kaynak PDF’lerin doğruluğu ve sabit ekleri ayrıca kontrol edilmelidir.
+      </div>
+      <form id="draft_form" novalidate>
+        <fieldset id="form_fields" disabled>
+          <div class="agent-box">
+            <div class="agent-heading"><label for="agent_prompt">Komutla doldur</label><span>Kural tabanlı yardımcı</span></div>
+            <textarea id="agent_prompt" maxlength="3000" placeholder="Örn: Avcılar Belediyesi için ABC İnşaat Ltd. Şti. adına 4.500.000 TL %4 primle Ray Sigorta taslağı hazırla, VKN 1234567890"></textarea>
+            <button type="button" class="btn-agent" id="agent_button">Komutu Uygula ve Önizle</button>
+            <div class="agent-reply" id="agent_reply" role="status" aria-live="polite" hidden></div>
+          </div>
 
-  <div class="main">
-    <div class="left">
-      <div class="agent-box">
-        <div class="sec-title" style="margin-top:0">Poliçe &amp; Kefalet Ajanı</div>
-        <textarea id="agent_prompt" placeholder="Örn: Büyükçekmece Belediyesi için ABC İnşaat Ltd. Şti. adına 4.500.000 TL %4 primle Ray Sigorta taslağı hazırla, VKN 1234567890"></textarea>
-        <div class="agent-row">
-          <button class="btn-agent" onclick="runAgent()">Ajan ile Doldur ve Önizle</button>
+          <div class="sec-title">01 · Sigorta şirketi &amp; şablon</div>
+          <div class="field"><label for="template_id">Şablon</label><select id="template_id" aria-describedby="template_note"><option>Şablonlar yükleniyor…</option></select><p class="hint" id="template_note"></p></div>
+
+          <div class="sec-title">02 · Poliçe &amp; tarih bilgileri</div>
+          <div class="grid2">
+            <div class="field"><label for="police_no">Poliçe / Teminat No</label><input id="police_no" maxlength="40" /></div>
+            <div class="field"><label for="duzenleme_yeri">Düzenleme Yeri</label><input id="duzenleme_yeri" maxlength="120" /></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="duzenleme_tarihi">Düzenleme Tarihi</label><input id="duzenleme_tarihi" maxlength="10" placeholder="GG/AA/YYYY" /></div>
+            <div class="field"><label for="baslangic_tarihi">Başlangıç Tarihi</label><input id="baslangic_tarihi" maxlength="10" placeholder="GG/AA/YYYY" /></div>
+          </div>
+          <div class="field"><label for="bitis_tarihi">Bitiş Tarihi / Süre</label><input id="bitis_tarihi" maxlength="10" placeholder="GG/AA/YYYY veya SÜRESİZ" aria-describedby="duration_hint" /><p class="hint" id="duration_hint"></p></div>
+
+          <div class="sec-title">03 · Yüklenici / sigortalı</div>
+          <div class="field"><label for="yuklenici">Firma / Kişi Unvanı</label><input id="yuklenici" maxlength="120" /></div>
+          <div class="grid2">
+            <div class="field"><label for="vkn">Vergi No / TCKN</label><input id="vkn" inputmode="numeric" maxlength="11" /></div>
+            <div class="field"><label for="vergi_dairesi">Vergi Dairesi</label><input id="vergi_dairesi" maxlength="120" /></div>
+          </div>
+          <div class="field"><label for="yuklenici_adres">Yüklenici Adresi</label><input id="yuklenici_adres" maxlength="200" /></div>
+          <div class="grid2">
+            <div class="field"><label for="yuklenici_tel">Telefon</label><input id="yuklenici_tel" type="tel" maxlength="30" /></div>
+            <div class="field"><label for="yuklenici_mail">E-posta</label><input id="yuklenici_mail" type="email" maxlength="100" /></div>
+          </div>
+
+          <div class="sec-title">04 · Muhatap &amp; taşınmaz</div>
+          <div class="field"><label for="muhatap">Muhatap Kurum / Belediye</label><input id="muhatap" maxlength="120" /></div>
+          <div class="field"><label for="muhatap_adres">Muhatap Adresi</label><input id="muhatap_adres" maxlength="200" /></div>
+          <div class="grid2">
+            <div class="field"><label for="il">İl</label><input id="il" maxlength="120" /></div>
+            <div class="field"><label for="ilce">İlçe</label><input id="ilce" maxlength="120" /></div>
+          </div>
+          <div class="field"><label for="ada_parsel">Mahalle / Ada / Parsel</label><input id="ada_parsel" maxlength="120" /></div>
+          <div class="field"><label for="noter_sozlesme">Noter / Sözleşme Bilgisi</label><input id="noter_sozlesme" maxlength="200" /></div>
+
+          <div class="sec-title">05 · Teminat tutarı &amp; prim</div>
+          <div class="grid2">
+            <div class="field"><label for="tutar">Teminat Tutarı (TL)</label><input id="tutar" inputmode="decimal" maxlength="40" placeholder="2.500.000,50" /></div>
+            <div class="field">
+              <label for="oran_sec">Prim Oranı (%)</label>
+              <select id="oran_sec"><option value="3">%3</option><option value="4">%4</option><option value="5">%5</option><option value="8">%8</option><option value="10">%10</option><option value="custom">Manuel prim</option></select>
+            </div>
+          </div>
+          <div class="field"><label for="prim">Toplam Prim (TL)</label><input id="prim" inputmode="decimal" maxlength="40" /><p class="hint">Elle giriş, otomatik hesabı durdurur. Oranlar örnektir; sigortacı teklifi değildir. Girilen değer toplam primdir. Net prim, BSMV ve komisyon hesaplanmaz; PDF’de “Belirtilmedi” yazılır.</p></div>
+          <div class="yazi-box" id="yazi_preview" aria-live="polite">Tutar bilgisi yükleniyor…</div>
+          <div class="check-row"><input type="checkbox" id="taslak_damgasi" checked /><label for="taslak_damgasi">Büyük “TASLAK / DRAFT” filigranı ekle</label></div>
+          <p class="hint">Büyük filigran kapalı olsa da her sayfada kalıcı taslak uyarısı yer alır.</p>
+          <div class="actions"><button type="button" class="btn-preview" id="preview_button">Önizlemeyi Güncelle</button><button type="button" class="btn-download" id="download_button">PDF İndir</button></div>
+        </fieldset>
+      </form>
+    </section>
+    <section class="right" aria-label="PDF önizlemesi">
+      <div class="right-bar"><span id="tpl_label">PDF Önizleme</span><span class="status" id="status_txt" aria-live="polite">Yükleniyor…</span></div>
+      <div class="error-banner" id="error_banner" role="alert" hidden></div>
+      <div class="pdf-toolbar" aria-label="PDF sayfa araçları">
+        <div class="page-navigation">
+          <button type="button" id="previous_page" aria-label="Önceki sayfa" disabled>‹</button>
+          <label for="page_number">Sayfa</label><input id="page_number" type="number" min="1" max="1" value="1" disabled />
+          <span>/ <span id="page_count">—</span></span>
+          <button type="button" id="next_page" aria-label="Sonraki sayfa" disabled>›</button>
         </div>
-        <div class="agent-reply" id="agent_reply"></div>
+        <select id="pdf_zoom" aria-label="PDF yakınlaştırma" disabled><option value="fit">Genişliğe sığdır</option><option value="0.75">%75</option><option value="1">%100</option><option value="1.25">%125</option><option value="1.5">%150</option></select>
       </div>
-
-      <div class="sec-title">1. Sigorta Şirketi &amp; Şablon Seçimi</div>
-      <div class="field">
-        <label for="template_id">Resmi Şablon</label>
-        <select id="template_id" onchange="onTemplateChange()">
-          <option value="euler_hermes_kefalet">Euler Hermes / Allianz Trade — Kesin Kefalet Senedi (42 Sayfa Tam Paket)</option>
-          <option value="euler_hermes_bina">Euler Hermes — Bina Tamamlama Sigortası (4 Sayfa)</option>
-          <option value="ray_sigorta">Ray Sigorta — Kesin ve Süresiz Kefalet Senedi (8 Sayfa)</option>
-          <option value="neova_sigorta">Neova Katılım Sigorta — Kefalet Taslağı (9 Sayfa)</option>
-        </select>
+      <div class="preview-shell">
+        <div class="pdf-viewport" id="pdf_viewport" aria-busy="false"><div class="pdf-canvas-wrap"><canvas id="pdf_canvas" role="img" aria-label="Poliçe taslağı PDF sayfası" hidden></canvas></div></div>
+        <div class="preview-empty" id="preview_empty"><strong>Taslağınız hazırlanıyor</strong>Bilgileri düzenleyin, önizlemeyi güncelleyin.</div>
       </div>
-
-      <div class="sec-title">2. Poliçe &amp; Tarih Bilgileri</div>
-      <div class="grid2">
-        <div class="field">
-          <label for="police_no">Poliçe / Teminat No</label>
-          <input id="police_no" value="HE612600" />
-        </div>
-        <div class="field">
-          <label for="duzenleme_yeri">Düzenleme Yeri</label>
-          <input id="duzenleme_yeri" value="İSTANBUL" />
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="duzenleme_tarihi">Düzenleme Tarihi</label>
-          <input id="duzenleme_tarihi" value="29/11/2026" />
-        </div>
-        <div class="field">
-          <label for="baslangic_tarihi">Başlangıç Tarihi</label>
-          <input id="baslangic_tarihi" value="29/11/2026" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="bitis_tarihi">Bitiş Tarihi / Süre</label>
-        <input id="bitis_tarihi" value="SÜRESİZ" />
-      </div>
-
-      <div class="sec-title">3. Yüklenici / Sigortalı Bilgileri</div>
-      <div class="field">
-        <label for="yuklenici">Firma / Kişi Unvanı</label>
-        <input id="yuklenici" value="SBR ASLAN İNŞAAT GAYRİMENKUL SAN. TİC. LTD. ŞTİ." />
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="vkn">Vergi No / TCKN</label>
-          <input id="vkn" value="7540981234" />
-        </div>
-        <div class="field">
-          <label for="vergi_dairesi">Vergi Dairesi</label>
-          <input id="vergi_dairesi" value="AVCILAR" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="yuklenici_adres">Yüklenici Adresi</label>
-        <input id="yuklenici_adres" value="Merkez Mah. Marmara Cad. No:18 Avcılar / İstanbul" />
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="yuklenici_tel">Telefon</label>
-          <input id="yuklenici_tel" value="0212 590 00 00" />
-        </div>
-        <div class="field">
-          <label for="yuklenici_mail">E-posta</label>
-          <input id="yuklenici_mail" value="info@sbraslaninsaat.com" />
-        </div>
-      </div>
-
-      <div class="sec-title">4. Muhatap / İdare &amp; Taşınmaz</div>
-      <div class="field">
-        <label for="muhatap">Muhatap Kurum / Belediye</label>
-        <input id="muhatap" value="T.C. AVCILAR BELEDİYE BAŞKANLIĞI İMAR MÜDÜRLÜĞÜ" />
-      </div>
-      <div class="field">
-        <label for="muhatap_adres">Muhatap Adresi</label>
-        <input id="muhatap_adres" value="Merkez Mah. Marmara Cad. No:1 Avcılar / İSTANBUL" />
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="il">İl</label>
-          <input id="il" value="İstanbul" />
-        </div>
-        <div class="field">
-          <label for="ilce">İlçe</label>
-          <input id="ilce" value="Avcılar" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="ada_parsel">Mahalle / Ada / Parsel</label>
-        <input id="ada_parsel" value="Gümüşpala Mah. 21076 Parsel" />
-      </div>
-      <div class="field">
-        <label for="noter_sozlesme">Noter / Sözleşme Bilgisi</label>
-        <input id="noter_sozlesme" value="Bakırköy 12. Noterliği 2026/4510 yevmiye nolu sözleşme" />
-      </div>
-
-      <div class="sec-title">5. Teminat Tutarı &amp; Prim</div>
-      <div class="grid2">
-        <div class="field">
-          <label for="tutar">Teminat Tutarı (TL - Rakam)</label>
-          <input id="tutar" value="2500000" oninput="onTutarOrRateChange()" />
-        </div>
-        <div class="field">
-          <label for="oran_sec">Prim Oranı (%)</label>
-          <select id="oran_sec" onchange="onTutarOrRateChange()">
-            <option value="3">%3 (Büyük Proje / Bina)</option>
-            <option value="4">%4 (Yüksek Teminat)</option>
-            <option value="5" selected>%5 (Standart)</option>
-            <option value="8">%8 (Orta Ölçek)</option>
-            <option value="10">%10 (Küçük / Hızlı)</option>
-            <option value="custom">Manuel Prim Gir</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label for="prim">Toplam Prim (TL - Rakam)</label>
-        <input id="prim" value="125000" oninput="document.getElementById('oran_sec').value='custom'" />
-      </div>
-      <div class="yazi-box" id="yazi_preview">2.500.000,00 TL — İki Milyon Beş Yüz Bin Türk Lirası</div>
-
-      <div class="check-row">
-        <input type="checkbox" id="taslak_damgasi" checked />
-        <label for="taslak_damgasi">Sayfalara "TASLAK / DRAFT" filigranı bas</label>
-      </div>
-
-      <div class="actions">
-        <button class="btn-preview" onclick="renderPreview()">Önizlemeyi Güncelle</button>
-        <button class="btn-download" onclick="downloadPdf()">PDF İndir</button>
-      </div>
-    </div>
-
-    <div class="right">
-      <div class="right-bar">
-        <span id="tpl_label">Canlı Resmi PDF Önizleme</span>
-        <span class="status" id="status_txt">Hazır</span>
-      </div>
-      <iframe id="pdfFrame"></iframe>
-    </div>
-  </div>
-
-  <script>
-    let currentBlobUrl = null;
-
-    function getPayload() {
-      return {
-        template_id: document.getElementById("template_id").value,
-        police_no: document.getElementById("police_no").value,
-        duzenleme_tarihi: document.getElementById("duzenleme_tarihi").value,
-        baslangic_tarihi: document.getElementById("baslangic_tarihi").value,
-        bitis_tarihi: document.getElementById("bitis_tarihi").value,
-        duzenleme_yeri: document.getElementById("duzenleme_yeri").value,
-        yuklenici: document.getElementById("yuklenici").value,
-        vkn: document.getElementById("vkn").value,
-        vergi_dairesi: document.getElementById("vergi_dairesi").value,
-        yuklenici_adres: document.getElementById("yuklenici_adres").value,
-        yuklenici_tel: document.getElementById("yuklenici_tel").value,
-        yuklenici_mail: document.getElementById("yuklenici_mail").value,
-        muhatap: document.getElementById("muhatap").value,
-        muhatap_adres: document.getElementById("muhatap_adres").value,
-        il: document.getElementById("il").value,
-        ilce: document.getElementById("ilce").value,
-        ada_parsel: document.getElementById("ada_parsel").value,
-        noter_sozlesme: document.getElementById("noter_sozlesme").value,
-        tutar: document.getElementById("tutar").value,
-        prim: document.getElementById("prim").value,
-        taslak_damgasi: document.getElementById("taslak_damgasi").checked,
-      };
-    }
-
-    async function updateTutarYazi() {
-      const val = document.getElementById("tutar").value;
-      try {
-        const res = await fetch("/api/format-tutar?tutar=" + encodeURIComponent(val));
-        const d = await res.json();
-        document.getElementById("yazi_preview").textContent = `${d.formatted} — ${d.yazi}`;
-      } catch (e) {}
-    }
-
-    function onTutarOrRateChange() {
-      const tutarDigits = (document.getElementById("tutar").value || "").replace(/\D/g, "");
-      const tutarNum = parseInt(tutarDigits || "0", 10);
-      const oranVal = document.getElementById("oran_sec").value;
-      if (oranVal !== "custom") {
-        const rate = parseFloat(oranVal);
-        document.getElementById("prim").value = Math.round((tutarNum * rate) / 100);
-      }
-      updateTutarYazi();
-    }
-
-    async function runAgent() {
-      const prompt = document.getElementById("agent_prompt").value.trim();
-      if (!prompt) return;
-      const box = document.getElementById("agent_reply");
-      box.style.display = "block";
-      box.textContent = "Ajan komutu analiz ediyor...";
-      try {
-        const res = await fetch("/api/agent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, current_data: getPayload() }),
-        });
-        const data = await res.json();
-        const upd = data.updates || {};
-        for (const [k, v] of Object.entries(upd)) {
-          if (k === "oran") {
-            const sel = document.getElementById("oran_sec");
-            const optExists = Array.from(sel.options).some(o => o.value === String(v));
-            sel.value = optExists ? String(v) : "custom";
-            continue;
-          }
-          const el = document.getElementById(k);
-          if (!el) continue;
-          if (el.type === "checkbox") el.checked = Boolean(v);
-          else el.value = v;
-        }
-        await updateTutarYazi();
-        box.textContent = data.reply || "Tamamlandı.";
-        await renderPreview();
-      } catch (e) {
-        box.textContent = "Ajan hatası: " + e.message;
-      }
-    }
-
-    function onTemplateChange() {
-      const tpl = document.getElementById("template_id").value;
-      const pol = document.getElementById("police_no");
-      if (tpl === "ray_sigorta" && pol.value.startsWith("HE")) pol.value = "RAYK186600";
-      else if (tpl === "neova_sigorta") pol.value = "0930558001";
-      else if (tpl.startsWith("euler_hermes") && !pol.value.startsWith("HE")) pol.value = "HE612600";
-      renderPreview();
-    }
-
-    async function renderPreview() {
-      const status = document.getElementById("status_txt");
-      status.textContent = "PDF hazırlanıyor...";
-      try {
-        const res = await fetch("/api/preview", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(getPayload()),
-        });
-        if (!res.ok) throw new Error("PDF üretilemedi");
-        const blob = await res.blob();
-        if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
-        currentBlobUrl = URL.createObjectURL(blob);
-        document.getElementById("pdfFrame").src = currentBlobUrl;
-        status.textContent = "Önizleme güncel";
-      } catch (err) {
-        status.textContent = "Hata: " + err.message;
-      }
-    }
-
-    async function downloadPdf() {
-      const status = document.getElementById("status_txt");
-      status.textContent = "İndiriliyor...";
-      try {
-        const payload = getPayload();
-        const res = await fetch("/api/download", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error("İndirme hatası");
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${payload.template_id}_${payload.police_no}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        status.textContent = "PDF indirildi";
-      } catch (err) {
-        status.textContent = "Hata: " + err.message;
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      updateTutarYazi();
-      renderPreview();
-    });
-  </script>
+      <div class="preview-footer"><span>Kaynak PDF’ler değiştirilmez · Çıktılar taslaktır</span><a id="open_pdf" target="_blank" rel="noopener" hidden>PDF’yi yeni sekmede aç ↗</a></div>
+    </section>
+  </main>
 </body>
 </html>

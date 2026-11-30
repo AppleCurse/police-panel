@@ -1,45 +1,149 @@
+import logging
 import os
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel
-from typing import Optional
+import re
+from datetime import date, datetime
+from typing import Annotated, Optional
+from urllib.parse import quote
 
-from pdf_engine import TEMPLATES_META, generate_policy_pdf, format_tutar
-from agent_engine import run_policy_agent
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from agent_engine import DEFAULT_NUMBERS, run_policy_agent
+from money import calculate_premium, decimal_string, format_tutar, parse_money, parse_rate
+from pdf_engine import TEMPLATES_META, generate_policy_pdf
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+logger = logging.getLogger(__name__)
+app = FastAPI(title="Poliçe & Kefalet Taslak Stüdyosu")
+app.mount("/assets", StaticFiles(directory=os.path.join(BASE_DIR, "assets")), name="assets")
+ShortText = Annotated[str, Field(min_length=1, max_length=120)]
 
-app = FastAPI(title="Resmi Poliçe & Kefalet Taslak Stüdyosu")
+
+def today_text() -> str:
+    return date.today().strftime("%d/%m/%Y")
+
+
+def validate_date(value: str) -> str:
+    try:
+        if not re.fullmatch(r"[0-9]{2}/[0-9]{2}/[0-9]{4}", value):
+            raise ValueError
+        datetime.strptime(value, "%d/%m/%Y")
+    except ValueError:
+        raise ValueError("Geçerli bir tarih girin (GG/AA/YYYY).") from None
+    return value
 
 
 class DraftRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", validate_default=True)
+
     template_id: str = "euler_hermes_kefalet"
-    police_no: str = "HE612600"
-    duzenleme_tarihi: str = "29/11/2026"
-    baslangic_tarihi: str = "29/11/2026"
-    bitis_tarihi: str = "SÜRESİZ"
-    duzenleme_yeri: str = "İSTANBUL"
-    yuklenici: str = "ÖRNEK İNŞAAT SANAYİ VE TİCARET LTD. ŞTİ."
-    vkn: str = "1234567890"
-    vergi_dairesi: str = "MARMARA KURUMLAR"
-    yuklenici_adres: str = "Merkez Mah. Atatürk Cad. No:10 İstanbul"
-    yuklenici_tel: str = "0212 555 00 00"
-    yuklenici_mail: str = "info@ornekinsaat.com.tr"
-    muhatap: str = "T.C. AVCILAR BELEDİYE BAŞKANLIĞI İMAR MÜDÜRLÜĞÜ"
-    muhatap_adres: str = "Merkez Mah. Marmara Cad. No:1 Avcılar / İSTANBUL"
-    il: str = "İstanbul"
-    ilce: str = "Avcılar"
-    ada_parsel: str = "120 Ada 5 Parsel"
-    noter_sozlesme: str = "Üsküdar 24. Noterliği 2026/1234 yevmiye nolu sözleşme"
-    tutar: str = "2500000"
-    tutar_yazi: Optional[str] = None
-    prim: str = "125000"
+    police_no: str = Field(default="DRAFT", min_length=1, max_length=40)
+    duzenleme_tarihi: str = Field(default_factory=today_text, max_length=10)
+    baslangic_tarihi: str = Field(default_factory=today_text, max_length=10)
+    bitis_tarihi: str = Field(default="SÜRESİZ", min_length=1, max_length=10)
+    duzenleme_yeri: ShortText = "İSTANBUL"
+    yuklenici: ShortText = "ÖRNEK İNŞAAT SANAYİ VE TİCARET LTD. ŞTİ."
+    vkn: str = Field(default="1234567890", min_length=10, max_length=11)
+    vergi_dairesi: ShortText = "MARMARA KURUMLAR"
+    yuklenici_adres: str = Field(default="Merkez Mah. Atatürk Cad. No:10 İstanbul", min_length=1, max_length=200)
+    yuklenici_tel: str = Field(default="0212 555 00 00", max_length=30)
+    yuklenici_mail: str = Field(default="taslak@example.com", max_length=100)
+    muhatap: ShortText = "T.C. AVCILAR BELEDİYE BAŞKANLIĞI İMAR MÜDÜRLÜĞÜ"
+    muhatap_adres: str = Field(default="Merkez Mah. Marmara Cad. No:1 Avcılar / İSTANBUL", min_length=1, max_length=200)
+    il: ShortText = "İstanbul"
+    ilce: ShortText = "Avcılar"
+    ada_parsel: ShortText = "120 Ada 5 Parsel"
+    noter_sozlesme: str = Field(default="Örnek noterlik 2026/1234 yevmiye nolu sözleşme", min_length=1, max_length=200)
+    tutar: str = Field(default="2500000", max_length=40)
+    tutar_yazi: Optional[str] = Field(default=None, max_length=300)
+    prim: str = Field(default="125000", max_length=40)
+    oran: Optional[str] = Field(default="5", max_length=12)
     taslak_damgasi: bool = True
+
+    @field_validator("template_id")
+    @classmethod
+    def known_template(cls, value):
+        if value not in TEMPLATES_META:
+            raise ValueError("Geçerli bir şablon seçin.")
+        return value
+
+    @field_validator("*")
+    @classmethod
+    def no_control_characters(cls, value):
+        if isinstance(value, str) and any(ord(char) < 32 or ord(char) == 127 for char in value):
+            raise ValueError("Alanlar satır sonu veya kontrol karakteri içeremez.")
+        return value
+
+    @field_validator("vkn")
+    @classmethod
+    def valid_tax_number(cls, value):
+        if not re.fullmatch(r"[0-9]{10,11}", value):
+            raise ValueError("Vergi No / TCKN yalnızca 10 veya 11 rakamdan oluşmalıdır.")
+        return value
+
+    @field_validator("duzenleme_tarihi", "baslangic_tarihi")
+    @classmethod
+    def valid_date(cls, value):
+        return validate_date(value)
+
+    @field_validator("bitis_tarihi")
+    @classmethod
+    def valid_end_date(cls, value):
+        if value.replace("i", "İ").replace("ı", "I").upper() in ("SÜRESİZ", "SURESIZ"):
+            return "SÜRESİZ"
+        return validate_date(value)
+
+    @field_validator("tutar", "prim")
+    @classmethod
+    def valid_money(cls, value):
+        return decimal_string(parse_money(value))
+
+    @field_validator("oran")
+    @classmethod
+    def valid_rate(cls, value):
+        return decimal_string(parse_rate(value)) if value is not None else None
+
+    @model_validator(mode="after")
+    def consistent_fields(self):
+        if self.bitis_tarihi != "SÜRESİZ":
+            if not TEMPLATES_META[self.template_id]["allows_end_date"]:
+                raise ValueError("Seçilen şablon süresiz kefalet içindir; bitiş tarihi SÜRESİZ olmalıdır.")
+            if datetime.strptime(self.bitis_tarihi, "%d/%m/%Y") < datetime.strptime(self.baslangic_tarihi, "%d/%m/%Y"):
+                raise ValueError("Bitiş tarihi başlangıç tarihinden önce olamaz.")
+        if self.tutar_yazi and self.tutar_yazi.casefold() != format_tutar(self.tutar)[1].casefold():
+            raise ValueError("Yazıyla tutar, rakamsal tutarla uyuşmuyor. Yazıyla tutar otomatik hesaplanır.")
+        return self
 
 
 class AgentRequest(BaseModel):
-    prompt: str
-    current_data: dict = {}
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    prompt: str = Field(min_length=1, max_length=3000)
+    current_data: dict = Field(default_factory=lambda: DraftRequest().model_dump())
+
+    @field_validator("current_data", mode="before")
+    @classmethod
+    def bounded_partial_form(cls, value):
+        if not isinstance(value, dict) or len(value) > len(DraftRequest.model_fields):
+            raise ValueError("Geçerli bir form nesnesi gönderin.")
+        cleaned = {}
+        for key, item in value.items():
+            if key not in DraftRequest.model_fields:
+                raise ValueError("Formda tanınmayan bir alan var.")
+            if key == "taslak_damgasi":
+                if not isinstance(item, bool):
+                    raise ValueError("Taslak filigranı açık veya kapalı olmalıdır.")
+            elif item is None and key in ("oran", "tutar_yazi"):
+                pass
+            elif not isinstance(item, str) or len(item) > 300:
+                raise ValueError("Form alanları en fazla 300 karakterlik metin olmalıdır.")
+            if isinstance(item, str):
+                if any(ord(char) < 32 or ord(char) == 127 for char in item):
+                    raise ValueError("Form alanları kontrol karakteri içeremez.")
+                item = item.strip()
+            cleaned[key] = item
+        return cleaned
 
 
 @app.get("/")
@@ -49,13 +153,27 @@ def home():
 
 @app.get("/api/templates")
 def get_templates():
-    return {"templates": list(TEMPLATES_META.values())}
+    return {"templates": [{**meta, "default_police_no": DEFAULT_NUMBERS[key]} for key, meta in TEMPLATES_META.items()]}
+
+
+@app.get("/api/defaults")
+def get_defaults():
+    return DraftRequest().model_dump()
 
 
 @app.get("/api/format-tutar")
-def api_format_tutar(tutar: str = "0"):
-    formatted, yazi = format_tutar(tutar)
-    return {"formatted": formatted, "yazi": yazi}
+def api_format_tutar(tutar: str = Query(default="0", max_length=40), oran: Optional[str] = Query(default=None, max_length=12)):
+    try:
+        amount = parse_money(tutar)
+        formatted, words = format_tutar(amount)
+        result = {"formatted": formatted, "yazi": words, "amount": decimal_string(amount)}
+        if oran is not None:
+            rate = parse_rate(oran)
+            premium = calculate_premium(amount, rate)
+            result.update(prim=decimal_string(premium), prim_formatted=format_tutar(premium)[0], oran=decimal_string(rate))
+        return result
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/agent")
@@ -63,29 +181,38 @@ def api_agent(req: AgentRequest):
     return run_policy_agent(req.prompt, req.current_data)
 
 
+def create_pdf(req: DraftRequest) -> bytes:
+    try:
+        return generate_policy_pdf(req.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception:
+        logger.exception("PDF üretimi başarısız")
+        raise HTTPException(status_code=500, detail="PDF üretilemedi. Şablon ve font dosyalarını kontrol edin; ayrıntılar sunucu günlüğünde.") from None
+
+
+def pdf_headers(disposition: str) -> dict:
+    return {
+        "Content-Disposition": disposition,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    }
+
+
 @app.post("/api/preview")
 def preview_pdf(req: DraftRequest):
-    try:
-        pdf_bytes = generate_policy_pdf(req.model_dump())
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
     return Response(
-        content=pdf_bytes,
+        content=create_pdf(req),
         media_type="application/pdf",
-        headers={"Content-Disposition": "inline; filename=taslak_onizleme.pdf"},
+        headers=pdf_headers('inline; filename="taslak_onizleme.pdf"'),
     )
 
 
 @app.post("/api/download")
 def download_pdf(req: DraftRequest):
-    try:
-        pdf_bytes = generate_policy_pdf(req.model_dump())
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    safe_no = "".join(c for c in req.police_no if c.isalnum() or c in "-_") or "taslak"
-    fname = f"{req.template_id}_{safe_no}.pdf"
-    return Response(
-        content=pdf_bytes,
-        media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
-    )
+    safe_no = "".join(char for char in req.police_no if char.isalnum() or char in "-_") or "taslak"
+    filename = f"{req.template_id}_{safe_no}.pdf"
+    ascii_no = safe_no.encode("ascii", "ignore").decode() or "taslak"
+    fallback = f"{req.template_id}_{ascii_no}.pdf"
+    disposition = f'attachment; filename="{fallback}"; filename*=UTF-8\'\'{quote(filename, safe="")}'
+    return Response(content=create_pdf(req), media_type="application/pdf", headers=pdf_headers(disposition))
