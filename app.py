@@ -59,9 +59,9 @@ class DraftRequest(BaseModel):
     ilce: ShortText = "Çankaya"
     ada_parsel: str = Field(default="—", max_length=120)
     noter_sozlesme: str = Field(default="Alt Yüklenici Sözleşmesi", max_length=200)
-    tutar: str = Field(default="10000000", max_length=40)
+    tutar: str = Field(default="20000000", max_length=40)
     tutar_yazi: Optional[str] = Field(default=None, max_length=300)
-    prim: str = Field(default="500000", max_length=40)
+    prim: str = Field(default="1000000", max_length=40)
     oran: Optional[str] = Field(default="5", max_length=12)
     taslak_damgasi: bool = True
 
