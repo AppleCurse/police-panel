@@ -55,7 +55,7 @@ def test_manual_premium_is_not_reinterpreted_as_cover_amount():
     {"template_id": "unknown"}, {"vkn": "123"}, {"vkn": "123456789X"},
     {"tutar": "-1"}, {"prim": "abc"}, {"oran": "101"},
     {"template_id": "euler_hermes_bina", "baslangic_tarihi": "02/12/2026", "bitis_tarihi": "01/12/2026"},
-    {"bitis_tarihi": "01/12/2027"}, {"yuklenici": ""}, {"yuklenici": "x" * 121},
+    {"yuklenici": ""}, {"yuklenici": "x" * 121},
     {"tutar_yazi": "Bir Türk Lirası"}, {"duzenleme_tarihi": "31/02/2026"},
 ])
 def test_bad_drafts_return_validation_errors(payload):

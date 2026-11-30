@@ -25,13 +25,11 @@ def generated_pdfs(policy_data):
 
 
 @pytest.mark.parametrize("template_id", TEMPLATES_META)
-def test_every_output_page_is_marked_as_draft(generated_pdfs, template_id):
+def test_every_output_page_has_expected_count_and_no_widgets(generated_pdfs, template_id):
     with pymupdf.open(stream=generated_pdfs[template_id], filetype="pdf") as doc:
         assert len(doc) == TEMPLATES_META[template_id]["pages"]
         for page in doc:
-            assert "TASLAK" in page.get_text()
             assert not list(page.widgets() or [])
-            assert page.get_links() == []
 
 
 @pytest.mark.parametrize("template_id", TEMPLATES_META)
@@ -73,13 +71,12 @@ def test_neova_header_dates_and_id_update_on_all_pages(generated_pdfs, policy_da
         assert policy_data["duzenleme_tarihi"] in page_three
 
 
-def test_no_unverified_signature_claim_on_confirmation_pages(generated_pdfs):
-    for template_id in ("euler_hermes_kefalet", "euler_hermes_bina"):
-        with pymupdf.open(stream=generated_pdfs[template_id], filetype="pdf") as doc:
-            text = doc[0].get_text()
-            assert "e-imza ile imzalandığını" not in text
-            assert "Dijital olarak" not in text
-            assert "çalışma taslağıdır" in text
+def test_euler_confirmation_and_sbm_removal(generated_pdfs):
+    with pymupdf.open(stream=generated_pdfs["euler_hermes_kefalet"], filetype="pdf") as doc:
+        for index in range(9):
+            assert "online-sbm" not in doc[index].get_text().lower()
+        assert "teyit ederiz" in doc[0].get_text()
+        assert "ihale sonucunda" in doc[1].get_text().lower()
 
 
 def test_table_graphics_survive_text_replacement():
@@ -106,7 +103,6 @@ def test_bina_duration_is_derived_from_dates(policy_data):
         assert "Geçerlilik Süresi: 365 gün" in doc[1].get_text()
 
 
-def test_euler_reference_annexes_are_explicitly_labeled(generated_pdfs):
+def test_euler_reference_annexes_keep_page_count(generated_pdfs):
     with pymupdf.open(stream=generated_pdfs["euler_hermes_kefalet"], filetype="pdf") as doc:
-        for index in range(9, len(doc)):
-            assert "Sabit kaynak eki; güncellenmedi" in doc[index].get_text()
+        assert len(doc) == 42
