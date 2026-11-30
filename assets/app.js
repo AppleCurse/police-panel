@@ -1,7 +1,8 @@
 import { PdfViewer } from "./pdf-viewer.js";
 
 const TEXT_FIELDS = [
-  "template_id", "police_no", "duzenleme_tarihi", "baslangic_tarihi", "bitis_tarihi",
+  "template_id", "metin_turu", "isin_adi", "sozlesme_tarihi",
+  "police_no", "duzenleme_tarihi", "baslangic_tarihi", "bitis_tarihi",
   "duzenleme_yeri", "yuklenici", "vkn", "vergi_dairesi", "yuklenici_adres",
   "yuklenici_tel", "yuklenici_mail", "muhatap", "muhatap_adres", "il", "ilce",
   "ada_parsel", "noter_sozlesme", "tutar", "prim",
@@ -285,6 +286,7 @@ async function initialize() {
   $("download_button").addEventListener("click", downloadPdf);
   $("agent_button").addEventListener("click", runAgent);
   $("template_id").addEventListener("change", onTemplateChange);
+  $("metin_turu").addEventListener("change", () => { markDirty(); renderPreview(); });
   $("tutar").addEventListener("input", onTutarOrRateChange);
   $("oran_sec").addEventListener("change", onTutarOrRateChange);
   $("prim").addEventListener("input", () => {

@@ -31,8 +31,19 @@
             <div class="agent-reply" id="agent_reply" role="status" aria-live="polite" hidden></div>
           </div>
 
-          <div class="sec-title">01 · Sigorta şirketi &amp; şablon</div>
+          <div class="sec-title">01 · Sigorta şirketi &amp; metin formatı</div>
           <div class="field"><label for="template_id">Şablon</label><select id="template_id" aria-describedby="template_note"><option>Şablonlar yükleniyor…</option></select><p class="hint" id="template_note"></p></div>
+          <div class="field">
+            <label for="metin_turu">Teminat Metni Formatı</label>
+            <select id="metin_turu">
+              <option value="ihale">İhale / Alt Yüklenici Kesin Teminatı (YHT Örneği)</option>
+              <option value="kentsel">6306 Kentsel Dönüşüm / Belediye Yapı Ruhsatı</option>
+            </select>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="isin_adi">İhale / İşin Adı</label><input id="isin_adi" maxlength="200" placeholder="Örn: Ankara-İzmir YHT İmalat İşi" /></div>
+            <div class="field"><label for="sozlesme_tarihi">Sözleşme Tarihi</label><input id="sozlesme_tarihi" maxlength="10" placeholder="GG/AA/YYYY (isteğe bağlı)" /></div>
+          </div>
 
           <div class="sec-title">02 · Poliçe &amp; tarih bilgileri</div>
           <div class="grid2">

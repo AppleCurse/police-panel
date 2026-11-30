@@ -39,28 +39,45 @@ class DraftRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", validate_default=True)
 
     template_id: str = "euler_hermes_kefalet"
+    metin_turu: str = Field(default="ihale", max_length=20)
+    isin_adi: str = Field(default="Ankara-İzmir YHT Yapımı Projesi İmalat ve Tedarik İşi", max_length=200)
+    sozlesme_tarihi: str = Field(default="", max_length=10)
     police_no: str = Field(default="DRAFT", min_length=1, max_length=40)
     duzenleme_tarihi: str = Field(default_factory=today_text, max_length=10)
     baslangic_tarihi: str = Field(default_factory=today_text, max_length=10)
     bitis_tarihi: str = Field(default="SÜRESİZ", min_length=1, max_length=10)
     duzenleme_yeri: ShortText = "İSTANBUL"
-    yuklenici: ShortText = "ÖRNEK İNŞAAT SANAYİ VE TİCARET LTD. ŞTİ."
-    vkn: str = Field(default="1234567890", min_length=10, max_length=11)
-    vergi_dairesi: ShortText = "MARMARA KURUMLAR"
-    yuklenici_adres: str = Field(default="Merkez Mah. Atatürk Cad. No:10 İstanbul", min_length=1, max_length=200)
-    yuklenici_tel: str = Field(default="0212 555 00 00", max_length=30)
-    yuklenici_mail: str = Field(default="taslak@example.com", max_length=100)
-    muhatap: ShortText = "T.C. AVCILAR BELEDİYE BAŞKANLIĞI İMAR MÜDÜRLÜĞÜ"
-    muhatap_adres: str = Field(default="Merkez Mah. Marmara Cad. No:1 Avcılar / İSTANBUL", min_length=1, max_length=200)
-    il: ShortText = "İstanbul"
-    ilce: ShortText = "Avcılar"
-    ada_parsel: ShortText = "120 Ada 5 Parsel"
-    noter_sozlesme: str = Field(default="Örnek noterlik 2026/1234 yevmiye nolu sözleşme", min_length=1, max_length=200)
-    tutar: str = Field(default="2500000", max_length=40)
+    yuklenici: ShortText = "ADALI METAL SANAYİ TİCARET LİMİTED ŞİRKETİ"
+    vkn: str = Field(default="0070602533", min_length=10, max_length=11)
+    vergi_dairesi: ShortText = "İKİTELLİ"
+    yuklenici_adres: str = Field(default="İ.O.S.B. Demirciler San. Sit. B-2 Blok No:72 Başakşehir/İST.", min_length=1, max_length=200)
+    yuklenici_tel: str = Field(default="0212 431 00 00", max_length=30)
+    yuklenici_mail: str = Field(default="", max_length=100)
+    muhatap: ShortText = "ANKARA-İZMİR YHT YAPIMI İŞ ORTAKLIĞI"
+    muhatap_adres: str = Field(default="Çankaya Cad. No:26 Çankaya, Ankara", min_length=1, max_length=200)
+    il: ShortText = "Ankara"
+    ilce: ShortText = "Çankaya"
+    ada_parsel: str = Field(default="—", max_length=120)
+    noter_sozlesme: str = Field(default="Alt Yüklenici Sözleşmesi", max_length=200)
+    tutar: str = Field(default="10000000", max_length=40)
     tutar_yazi: Optional[str] = Field(default=None, max_length=300)
-    prim: str = Field(default="125000", max_length=40)
+    prim: str = Field(default="500000", max_length=40)
     oran: Optional[str] = Field(default="5", max_length=12)
     taslak_damgasi: bool = True
+
+    @field_validator("metin_turu")
+    @classmethod
+    def valid_metin_turu(cls, value):
+        if value not in ("ihale", "kentsel"):
+            raise ValueError("Metin türü 'ihale' veya 'kentsel' olmalıdır.")
+        return value
+
+    @field_validator("sozlesme_tarihi")
+    @classmethod
+    def valid_optional_contract_date(cls, value):
+        if not value:
+            return ""
+        return validate_date(value)
 
     @field_validator("template_id")
     @classmethod
