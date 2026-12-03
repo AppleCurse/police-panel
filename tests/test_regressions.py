@@ -34,13 +34,15 @@ def test_invalid_amount_is_rejected(value):
     "prompt",
     ["21076 parsel için taslak oluştur", "poliçe no HE123456", "VKN 1234567890", "29/11/2026 tarihinde düzenle"],
 )
-def test_agent_does_not_treat_identifiers_as_money(prompt):
+def test_agent_does_not_treat_identifiers_as_money(monkeypatch, prompt):
+    monkeypatch.setenv("AGENT_OFFLINE_ONLY", "1")
     result = run_policy_agent(prompt, DraftRequest().model_dump())
     assert "tutar" not in result["updates"]
     assert "prim" not in result["updates"]
 
 
-def test_agent_preserves_full_company_and_rate():
+def test_agent_preserves_full_company_and_rate(monkeypatch):
+    monkeypatch.setenv("AGENT_OFFLINE_ONLY", "1")
     result = run_policy_agent(
         "Avcılar Belediyesi için ABC İnşaat Ltd. Şti. adına 4.500.000 TL %4 primle Ray Sigorta taslağı hazırla, VKN 1234567890",
         DraftRequest().model_dump(),
@@ -51,7 +53,8 @@ def test_agent_preserves_full_company_and_rate():
     assert Decimal(result["prim"]) == Decimal("180000")
 
 
-def test_agent_matches_template_as_a_word():
+def test_agent_matches_template_as_a_word(monkeypatch):
+    monkeypatch.setenv("AGENT_OFFLINE_ONLY", "1")
     result = run_policy_agent("Oraya gönderilecek poliçe no: ABC1234", DraftRequest().model_dump())
     assert "template_id" not in result["updates"]
 
@@ -61,8 +64,9 @@ def test_all_templates_generate_with_turkish_fonts(template_id):
     data = DraftRequest(template_id=template_id).model_dump()
     content = generate_policy_pdf(data)
     assert content.startswith(b"%PDF-")
+    expected_pages = 9 if template_id == "euler_hermes_kefalet" else TEMPLATES_META[template_id]["pages"]
     with pymupdf.open(stream=content, filetype="pdf") as doc:
-        assert len(doc) == TEMPLATES_META[template_id]["pages"]
+        assert len(doc) == expected_pages
         assert data["police_no"] in doc[0].get_text()
         assert "TASLAK" in doc[0].get_text()
 

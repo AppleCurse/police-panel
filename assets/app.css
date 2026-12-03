@@ -48,6 +48,11 @@ input[type="checkbox"] { accent-color: #2563eb; }
 .check-row input { width: auto; margin-top: 2px; }
 .check-row label { margin: 0; cursor: pointer; line-height: 1.45; }
 .actions { display: grid; grid-template-columns: 1.15fr 1fr; gap: 9px; position: sticky; bottom: -22px; background: #fff; padding: 15px 0; margin-top: 17px; border-top: 1px solid #e2e8f0; }
+.btn-clear { grid-column: 1 / -1; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+.btn-clear:hover:not(:disabled) { background: #e2e8f0; }
+.agent-missing { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.missing-chip { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #fff1f2; color: #991b1b; border: 1px solid #fecaca; }
+.missing-chip:hover { background: #fee2e2; }
 button { padding: 11px 12px; border: none; border-radius: 7px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
 button:disabled { opacity: .55; cursor: wait; }
 .btn-preview { background: #0f172a; color: #fff; }

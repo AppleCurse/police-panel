@@ -38,7 +38,7 @@ def main():
             ready()
             initial_date = page.locator("#duzenleme_tarihi").input_value()
             expect(page.locator("#police_no")).to_have_value("DRAFT")
-            expect(page.locator("#page_count")).to_have_text("42")
+            expect(page.locator("#page_count")).to_have_text("9")
             pixels = page.locator("#pdf_canvas").evaluate("""canvas => {
                 const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
                 let nonWhite = 0;
@@ -52,23 +52,23 @@ def main():
 
             page.locator("#next_page").click()
             expect(page.locator("#pdf_canvas")).to_have_attribute("data-page", "2", timeout=30000)
-            page.locator("#page_number").fill("42")
+            page.locator("#page_number").fill("9")
             page.locator("#page_number").press("Tab")
-            expect(page.locator("#pdf_canvas")).to_have_attribute("data-page", "42", timeout=30000)
+            expect(page.locator("#pdf_canvas")).to_have_attribute("data-page", "9", timeout=30000)
             expect(page.locator("#next_page")).to_be_disabled()
             page.locator("#pdf_zoom").select_option("1.25")
             expect(page.locator("#pdf_viewport")).to_have_attribute("aria-busy", "false", timeout=30000)
             passed("Sayfa geçişi, son sayfa ve yakınlaştırma çalışıyor")
             page.locator("#pdf_zoom").select_option("fit")
 
-            for template, count in [("ray_sigorta", "8"), ("neova_sigorta", "9"), ("euler_hermes_bina", "4"), ("euler_hermes_kefalet", "42")]:
+            for template, count in [("ray_sigorta", "8"), ("neova_sigorta", "9"), ("euler_hermes_bina", "4"), ("euler_hermes_kefalet", "9")]:
                 page.locator("#template_id").select_option(template)
                 ready()
                 expect(page.locator("#police_no")).to_have_value("DRAFT")
                 expect(page.locator("#page_count")).to_have_text(count)
                 expect(page.locator("#pdf_canvas")).to_have_attribute("data-page", "1")
                 readonly = page.locator("#bitis_tarihi").evaluate("input => input.readOnly")
-                assert readonly == (template != "euler_hermes_bina")
+                assert readonly is False
                 passed(f"{template}: DRAFT, sayfa sayısı ve süre kuralı doğru")
 
             page.locator("#tutar").fill("2.500.000,50")

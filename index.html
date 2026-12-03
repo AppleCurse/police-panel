@@ -25,10 +25,11 @@
       <form id="draft_form" novalidate>
         <fieldset id="form_fields" disabled>
           <div class="agent-box">
-            <div class="agent-heading"><label for="agent_prompt">Komutla doldur</label><span>Kural tabanlı yardımcı</span></div>
-            <textarea id="agent_prompt" maxlength="3000" placeholder="Örn: Avcılar Belediyesi için ABC İnşaat Ltd. Şti. adına 4.500.000 TL %4 primle Ray Sigorta taslağı hazırla, VKN 1234567890"></textarea>
-            <button type="button" class="btn-agent" id="agent_button">Komutu Uygula ve Önizle</button>
+            <div class="agent-heading"><label for="agent_prompt">Yapay Zeka ile Doldur</label><span>Cloudflare Workers AI · Yedek API</span></div>
+            <textarea id="agent_prompt" maxlength="3000" placeholder="Örn: Kaya İnşaat A.Ş. adına (VKN: 1234567890) İBB Metro İşi için 15 milyon TL %4 oranlı süresiz Euler Hermes kefalet taslağı hazırla."></textarea>
+            <button type="button" class="btn-agent" id="agent_button">Yapay Zeka ile Doldur ve Önizle</button>
             <div class="agent-reply" id="agent_reply" role="status" aria-live="polite" hidden></div>
+            <div class="agent-missing" id="agent_missing" hidden></div>
           </div>
 
           <div class="sec-title">01 · Sigorta şirketi &amp; metin formatı</div>
@@ -38,6 +39,7 @@
             <select id="metin_turu">
               <option value="ihale">İhale / Alt Yüklenici Kesin Teminatı (YHT Örneği)</option>
               <option value="kentsel">6306 Kentsel Dönüşüm / Belediye Yapı Ruhsatı</option>
+              <option value="ticari">Ticari Alım-Satım / Malzeme &amp; Taşınmaz Teminatı</option>
             </select>
           </div>
           <div class="grid2">
@@ -89,8 +91,9 @@
           <div class="field"><label for="prim">Toplam Prim (TL)</label><input id="prim" inputmode="decimal" maxlength="40" /><p class="hint">Elle giriş, otomatik hesabı durdurur. Oranlar örnektir; sigortacı teklifi değildir. Girilen değer toplam primdir. Net prim, BSMV ve komisyon hesaplanmaz; PDF’de “Belirtilmedi” yazılır.</p></div>
           <div class="yazi-box" id="yazi_preview" aria-live="polite">Tutar bilgisi yükleniyor…</div>
           <div class="check-row"><input type="checkbox" id="taslak_damgasi" checked /><label for="taslak_damgasi">Büyük “TASLAK / DRAFT” filigranı ekle</label></div>
-          <p class="hint">Büyük filigran kapalı olsa da her sayfada kalıcı taslak uyarısı yer alır.</p>
-          <div class="actions"><button type="button" class="btn-preview" id="preview_button">Önizlemeyi Güncelle</button><button type="button" class="btn-download" id="download_button">PDF İndir</button></div>
+          <div class="check-row" style="margin-top:8px;"><input type="checkbox" id="ekler_dahil" /><label for="ekler_dahil">Sabit ekleri dahil et (Euler Hermes 10–42. sayfalar)</label></div>
+          <p class="hint">Büyük filigran kapalı olsa da her sayfada kalıcı taslak uyarısı yer alır. Ekler kapalıyken taslak yalnızca 9 sayfa (hafif) olarak üretilir.</p>
+          <div class="actions"><button type="button" class="btn-preview" id="preview_button">Önizlemeyi Güncelle</button><button type="button" class="btn-download" id="download_button">PDF İndir</button><button type="button" class="btn-clear" id="clear_button">Formu Temizle (Boş Taslak)</button></div>
         </fieldset>
       </form>
     </section>

@@ -26,8 +26,9 @@ def generated_pdfs(policy_data):
 
 @pytest.mark.parametrize("template_id", TEMPLATES_META)
 def test_every_output_page_has_expected_count_and_no_widgets(generated_pdfs, template_id):
+    expected_pages = 9 if template_id == "euler_hermes_kefalet" else TEMPLATES_META[template_id]["pages"]
     with pymupdf.open(stream=generated_pdfs[template_id], filetype="pdf") as doc:
-        assert len(doc) == TEMPLATES_META[template_id]["pages"]
+        assert len(doc) == expected_pages
         for page in doc:
             assert not list(page.widgets() or [])
 
@@ -103,6 +104,28 @@ def test_bina_duration_is_derived_from_dates(policy_data):
         assert "Geçerlilik Süresi: 365 gün" in doc[1].get_text()
 
 
-def test_euler_reference_annexes_keep_page_count(generated_pdfs):
+def test_euler_reference_annexes_keep_page_count(generated_pdfs, policy_data):
     with pymupdf.open(stream=generated_pdfs["euler_hermes_kefalet"], filetype="pdf") as doc:
+        assert len(doc) == 9
+    full = generate_policy_pdf({**policy_data, "template_id": "euler_hermes_kefalet", "ekler_dahil": True})
+    with pymupdf.open(stream=full, filetype="pdf") as doc:
         assert len(doc) == 42
+
+
+def test_euler_page_fixes_and_blank_safety(generated_pdfs):
+    with pymupdf.open(stream=generated_pdfs["euler_hermes_kefalet"], filetype="pdf") as doc:
+        assert "Şirketinize hitaben" in doc[0].get_text()
+        p2_text = doc[1].get_text()
+        assert "Türk Lirası'yi" not in p2_text
+        assert "tazmin talebinde bulunulmadığı takdirde" not in p2_text
+        assert "iade edilinceye veya yazılı olarak ibra" in p2_text
+        p6_text = doc[5].get_text()
+        assert "SBLC" not in p6_text
+        assert "DRAFT ÇEK" not in p6_text
+
+    blank_pdf = generate_policy_pdf(DraftRequest(template_id="euler_hermes_kefalet", taslak_damgasi=False).model_dump())
+    with pymupdf.open(stream=blank_pdf, filetype="pdf") as doc:
+        assert len(doc) == 9
+        all_blank = " ".join(p.get_text() for p in doc)
+        for leftover in ("ADALI METAL", "0070602533", "KAAN TANSU", "ÖRNEK İNŞAAT"):
+            assert leftover not in all_blank

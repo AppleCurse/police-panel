@@ -20,6 +20,7 @@ let formRevision = 0;
 let initialized = false;
 let viewer = null;
 let downloadInProgress = false;
+let agentHistory = [];
 
 function setStatus(text, state = "ready") {
   $("status_txt").textContent = text;
@@ -62,6 +63,7 @@ async function getJson(url, options) {
 function getPayload() {
   const payload = Object.fromEntries(TEXT_FIELDS.map((id) => [id, $(id).value.trim()]));
   payload.taslak_damgasi = $("taslak_damgasi").checked;
+  payload.ekler_dahil = $("ekler_dahil").checked;
   payload.oran = $("oran_sec").value === "custom" ? null : $("oran_sec").value;
   return payload;
 }
@@ -84,7 +86,7 @@ function applyFields(data) {
   for (const [key, value] of Object.entries(data)) {
     if (key === "oran") {
       setRate(value);
-    } else if (key === "taslak_damgasi") {
+    } else if (key === "taslak_damgasi" || key === "ekler_dahil") {
       $(key).checked = value === true;
     } else if (TEXT_FIELDS.includes(key)) {
       $(key).value = value ?? "";
@@ -117,9 +119,16 @@ function markDirty() {
 async function updateTutarYazi(calculate = true) {
   clearTimeout(amountTimer);
   if (amountController) amountController.abort();
+  const raw = $("tutar").value.trim();
+  if (!raw) {
+    $("yazi_preview").textContent = "Teminat tutarı girilmedi — yapay zekaya yazabilir veya elle girebilirsiniz.";
+    $("yazi_preview").dataset.state = "ready";
+    if (calculate && $("oran_sec").value !== "custom") $("prim").value = "";
+    return true;
+  }
   amountController = new AbortController();
   const sequence = ++amountSequence;
-  const query = new URLSearchParams({ tutar: $("tutar").value.trim() });
+  const query = new URLSearchParams({ tutar: raw });
   if (calculate && $("oran_sec").value !== "custom") query.set("oran", $("oran_sec").value);
   try {
     const data = await getJson(`/api/format-tutar?${query}`, { signal: amountController.signal });
@@ -190,7 +199,8 @@ async function renderPreview() {
     $("open_pdf").hidden = false;
     $("preview_empty").hidden = true;
     const template = templates.find((item) => item.id === payload.template_id);
-    $("tpl_label").textContent = `${template.name.split(" — ")[0]} · ${template.pages} sayfa`;
+    const renderedPages = payload.template_id === "euler_hermes_kefalet" && !payload.ekler_dahil ? 9 : template.pages;
+    $("tpl_label").textContent = `${template.name.split(" — ")[0]} · ${renderedPages} sayfa`;
     if (previousUrl) setTimeout(() => URL.revokeObjectURL(previousUrl), 1000);
     setStatus("Önizleme güncel");
   } catch (error) {
@@ -206,27 +216,47 @@ async function renderPreview() {
 async function runAgent() {
   const prompt = $("agent_prompt").value.trim();
   const box = $("agent_reply");
+  const missingBox = $("agent_missing");
   box.hidden = false;
+  missingBox.hidden = true;
+  missingBox.replaceChildren();
   if (!prompt) {
-    box.textContent = "Önce bir komut yazın. Örnek komut metin alanında gösteriliyor.";
+    box.textContent = "Önce doldurulacak taslak bilgilerini yazın veya yapıştırın.";
     $("agent_prompt").focus();
     return;
   }
   $("agent_button").disabled = true;
-  box.textContent = "Komut ayrıştırılıyor…";
+  box.textContent = "Yapay zeka (Cloudflare AI) metni analiz ediyor…";
   const revision = formRevision;
   try {
     const data = await getJson("/api/agent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, current_data: getPayload() }),
+      body: JSON.stringify({ prompt, current_data: getPayload(), history: agentHistory.slice(-6) }),
     });
     if (revision !== formRevision) {
       box.textContent = "Komut işlenirken form değişti. Değişikliklerinizi korumak için yanıt uygulanmadı; tekrar deneyin.";
       return;
     }
     applyFields(data.updates || {});
-    box.textContent = data.reply || "Güncellenecek alan bulunamadı.";
+    const provTag = data.provider === "cloudflare-ai" ? "[Cloudflare AI]" : data.provider ? `[${data.provider}]` : "";
+    const replyText = data.reply || "Güncellenecek alan bulunamadı.";
+    box.textContent = provTag ? `${provTag} ${replyText}` : replyText;
+    agentHistory = [...agentHistory, { role: "user", content: prompt }, { role: "assistant", content: replyText }].slice(-6);
+    if (Array.isArray(data.missing_fields) && data.missing_fields.length) {
+      missingBox.hidden = false;
+      for (const item of data.missing_fields) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "missing-chip";
+        chip.textContent = `Eksik: ${item.label}`;
+        chip.addEventListener("click", () => {
+          const el = $(item.key);
+          if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); }
+        });
+        missingBox.appendChild(chip);
+      }
+    }
     if (Object.keys(data.updates || {}).length) {
       markDirty();
       await renderPreview();
@@ -235,6 +265,22 @@ async function runAgent() {
     box.textContent = "Komut uygulanamadı: " + error.message;
   } finally {
     $("agent_button").disabled = false;
+  }
+}
+
+async function clearFormToBlank() {
+  try {
+    const defaults = await getJson("/api/defaults");
+    agentHistory = [];
+    $("agent_prompt").value = "";
+    $("agent_reply").hidden = true;
+    $("agent_missing").hidden = true;
+    $("agent_missing").replaceChildren();
+    applyFields(defaults);
+    markDirty();
+    await renderPreview();
+  } catch (error) {
+    showError("Form sıfırlanamadı: " + error.message);
   }
 }
 
@@ -284,9 +330,11 @@ async function initialize() {
   viewer = new PdfViewer(showError);
   $("preview_button").addEventListener("click", renderPreview);
   $("download_button").addEventListener("click", downloadPdf);
+  $("clear_button").addEventListener("click", clearFormToBlank);
   $("agent_button").addEventListener("click", runAgent);
   $("template_id").addEventListener("change", onTemplateChange);
   $("metin_turu").addEventListener("change", () => { markDirty(); renderPreview(); });
+  $("ekler_dahil").addEventListener("change", () => { markDirty(); renderPreview(); });
   $("tutar").addEventListener("input", onTutarOrRateChange);
   $("oran_sec").addEventListener("change", onTutarOrRateChange);
   $("prim").addEventListener("input", () => {
@@ -297,7 +345,7 @@ async function initialize() {
     markDirty();
     amountTimer = setTimeout(() => updateTutarYazi(false), 150);
   });
-  for (const id of [...TEXT_FIELDS.filter((name) => !["template_id", "tutar", "prim"].includes(name)), "taslak_damgasi"]) {
+  for (const id of [...TEXT_FIELDS.filter((name) => !["template_id", "tutar", "prim"].includes(name)), "taslak_damgasi", "ekler_dahil"]) {
     $(id).addEventListener("input", markDirty);
   }
   $("draft_form").addEventListener("submit", (event) => { event.preventDefault(); renderPreview(); });
