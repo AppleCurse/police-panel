@@ -10,6 +10,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 FONTS_DIR = os.path.join(BASE_DIR, "assets", "fonts")
 EULER_LOGO_PATH = os.path.join(BASE_DIR, "assets", "euler_hermes_logo.png")
+EDEVLET_QR_PATH = os.path.join(BASE_DIR, "assets", "edevlet_qr.png")
 PDF_LOCK = RLock()
 
 FONTS = {
@@ -439,6 +440,13 @@ def _fix_euler_hermes_branding(doc, total_pages: int = 9):
             color=slate,
         )
         page.draw_line((24, 71), (w - 24, 71), color=rule_color, width=0.7, overlay=True)
+        if page.number in (0, 1) and os.path.isfile(EDEVLET_QR_PATH):
+            page.insert_image(
+                pymupdf.Rect(w - 114, 76, w - 24, 166),
+                filename=EDEVLET_QR_PATH,
+                keep_proportion=True,
+                overlay=True,
+            )
 
         # Alt kurumsal bilgi satırı ve sayfa numarası
         page.draw_line((24, 772), (w - 24, 772), color=rule_color, width=0.7, overlay=True)
