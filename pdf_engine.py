@@ -346,21 +346,24 @@ def _add_draft_watermark(doc, tpl_id: str = "euler_hermes_kefalet"):
             if tpl_id == "euler_hermes_kefalet"
             else pymupdf.Rect(w - 168, 12, w - 24, 27)
         )
+        red_bg = (254 / 255, 242 / 255, 242 / 255)
+        red_border = (220 / 255, 38 / 255, 38 / 255)
+        red_text = (185 / 255, 28 / 255, 28 / 255)
         page.draw_rect(
             badge_rect,
-            color=badge_border,
-            fill=badge_bg,
-            width=0.6,
+            color=red_border,
+            fill=red_bg,
+            width=0.8,
             overlay=True,
         )
         _write_box(
             page,
             (badge_rect.x0 + 2, badge_rect.y0 + 3, badge_rect.x1 - 2, badge_rect.y1 - 1),
-            "TASLAK · ÖN BİLGİLENDİRME",
+            "ÖDEME BEKLENİYOR · TASLAK",
             "arial_b",
-            7.2,
+            7.0,
             align=1,
-            color=navy,
+            color=red_text,
         )
         if tpl_id == "euler_hermes_kefalet":
             _write_box(

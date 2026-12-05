@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+outputs/
+scripts/
+test-results/
+htmlcov/
+.git/
+render.yaml
